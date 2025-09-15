@@ -2,91 +2,40 @@ package cli
 
 import (
 	"fmt"
-	"strconv"
-	"todocli/commands"
-	"todocli/constants"
+	"strings"
+	"todocli/internal/task"
+	"todocli/internal/ui"
 )
 
-func PromptOptions(getInput func(msg string) string) string {
-
+func PromptOptions(getInput func(msg string) string) {
+	fmt.Println("Welcome to your cli todo app.\nType O to see the Options.")
+	task.TextListOfTasks()
 	for {
-		input := getInput("--------------------\nEnter a new command:")
+		input := getInput("--> Enter a new task:")
 		switch input {
-		case "a", "add":
-			text := getInput("Enter a task:")
-			add := commands.AddTask(text)
-			if add {
-				fmt.Println("\nTask added successfully: " + text)
-			} else {
-				return "something went wrong!"
-			}
-		case "d", "r", "delete", "remove":
-			commands.TextListOfTasks()
-			idStr := getInput("Enter a task id to delete:")
-			id64, err := strconv.ParseInt(idStr, 10, 0)
-			if err != nil {
-				fmt.Println("\nId must be a number")
-			}
-			id := int(id64)
-			deleteResult := commands.DeleteTask(id)
-			if deleteResult {
-				fmt.Println("\nTask deleted successfully.")
-			} else {
-				fmt.Println("\nsomething went wrong!")
-			}
-		case "dall", "delete all", "remove all":
-			deleteAllResult := commands.DeleteAllTasks()
-			if deleteAllResult {
-				fmt.Println("\nAll tasks deleted successfully.")
-			} else {
-				fmt.Println("\nSomething went wrong!")
-			}
-		case "l", "tasks", "ls", "list":
-			commands.TextListOfTasks()
-		case "e", "edit":
-			commands.TextListOfTasks()
-			editedTaskIDStr := getInput("Enter a task id to edit:")
-			editedTaskID64, err := strconv.ParseInt(editedTaskIDStr, 10, 0)
-			if err != nil {
-				fmt.Println("\nId must be a number")
-
-			} else {
-				editedTaskID := int(editedTaskID64)
-				editedTask := getInput("Enter the new task:")
-				editResult := commands.EditTask(editedTaskID, editedTask)
-				if editResult {
-					fmt.Println("\nTask edited successfully.")
-
-				} else {
-					fmt.Println("\nsomething went wrong!")
-
-				}
-			}
-		case "h", "help":
-			fmt.Print(constants.CommandList)
-		case "s", "status":
-			commands.TextListOfTasks()
-			editedTaskIDStr := getInput("Enter a task id to change its status:")
-			editedTaskID64, err := strconv.ParseInt(editedTaskIDStr, 10, 0)
-			if err != nil {
-				fmt.Println("\nId must be a number")
-
-			} else {
-				editedTaskID := int(editedTaskID64)
-				editResult := commands.ChangeStatusTask(editedTaskID)
-				if editResult {
-					fmt.Println("\nTask status changed successfully.")
-
-				} else {
-					fmt.Println("\nsomething went wrong!")
-
-				}
-			}
-		case "q", "quit":
-			fmt.Println("\nGoodbye!")
-			return "exit"
+		case "a", "A", "Add", "add":
+			continue
+		case "d", "r", "D", "R", "delete", "remove":
+			task.DeleteTask(getInput)
+		case "c", "C", "dall", "clean", "delete all", "remove all":
+			task.DeleteAllTasks(getInput)
+		case "l", "L", "tasks", "ls", "LS", "list":
+			task.TextListOfTasks()
+		case "e", "E", "edit":
+			task.EditTask(getInput)
+		case "o", "O", "0", "help", "option", "options", "opt", "Opt", "":
+			fmt.Print(ui.CommandList)
+		case "s", "S", "status":
+			task.ChangeStatus(getInput)
+		case "q", "Q", "exit", "quit":
+			fmt.Println("Goodbye!")
+			return
 		default:
-			fmt.Print("\nInvalid command! please try again.\n" + constants.CommandList)
+			if len(strings.TrimSpace(input)) < 3 {
+				ui.MakeErrorBox().Print("", "A task must be at least 3 letters long!\nType O for options")
+			} else {
+				task.AddTask(input)
+			}
 		}
 	}
 
