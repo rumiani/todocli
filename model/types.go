@@ -1,4 +1,4 @@
-package types
+package model
 
 type Task struct {
 	ID     int    `json:"id"`

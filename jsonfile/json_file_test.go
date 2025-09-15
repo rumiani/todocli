@@ -1,17 +1,17 @@
-package JSONFile
+package jsonfile
 
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"testing"
-	"todocli/types"
+	"todocli/model"
 )
 
-func TestJSONFileRoot(t *testing.T) {
-	// clean before test
-	if err := os.Remove(TasksFile); err != nil && !os.IsNotExist(err) {
-		t.Fatalf("Failed to remove existing file: %v", err)
-	}
+func TestJSONFileInitializerAndLoadTasks(t *testing.T) {
+	// Use a temporary dir so we don’t touch real files
+	tempDir := t.TempDir()
+	TasksFile = filepath.Join(tempDir, "tasks.json")
 
 	// Initialize file
 	if err := JSONFileInitializer(); err != nil {
@@ -24,22 +24,20 @@ func TestJSONFileRoot(t *testing.T) {
 		t.Fatalf("File not created: %v", err)
 	}
 	if info.Size() == 0 {
-		t.Log("File created successfully in root with empty JSON array")
+		t.Log("File created successfully with empty JSON array")
 	}
 
-	// Check LoadTasks returns empty slice
+	// LoadTasks should return empty slice
 	tasks, err := LoadTasks()
 	if err != nil {
 		t.Fatalf("LoadTasks failed: %v", err)
 	}
 	if len(tasks) != 0 {
-		t.Errorf("Expected 0 tasks, got %d", len(tasks))
+		t.Errorf("expected 0 tasks, got %d", len(tasks))
 	}
 
-	// Add a task and test LoadTasks
-	testTasks := []types.Task{{ID: 1, Task: "Root Task", Status: "Undone"}}
-
-	// Open file, write, and close immediately
+	// Write one task manually
+	testTasks := []model.Task{{ID: 1, Task: "Root Task", Status: "Undone"}}
 	f, err := os.OpenFile(TasksFile, os.O_WRONLY|os.O_TRUNC, 0644)
 	if err != nil {
 		t.Fatalf("Failed to open file for writing: %v", err)
@@ -48,18 +46,14 @@ func TestJSONFileRoot(t *testing.T) {
 		f.Close()
 		t.Fatalf("Failed to encode tasks: %v", err)
 	}
-	f.Close() // close file before removing
+	f.Close()
 
+	// Load again, expect the task
 	loadedTasks, err := LoadTasks()
 	if err != nil {
 		t.Fatalf("LoadTasks failed after writing task: %v", err)
 	}
 	if len(loadedTasks) != 1 || loadedTasks[0].Task != "Root Task" {
 		t.Errorf("Expected 'Root Task', got %+v", loadedTasks)
-	}
-
-	// clean up after test
-	if err := os.RemoveAll("tasks"); err != nil {
-		t.Fatalf("Failed to remove tasks folder after test: %v", err)
 	}
 }

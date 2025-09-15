@@ -1,21 +1,19 @@
-package JSONFile
+package jsonfile
 
 import (
 	"encoding/json"
 	"os"
-	"todocli/types"
+	"todocli/model"
 )
 
-var TasksFile = "tasks/tasks.json"
-
-func LoadTasks() ([]types.Task, error) {
+func LoadTasks() ([]model.Task, error) {
 	file, err := os.Open(TasksFile)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
 
-	var tasks []types.Task
+	var tasks []model.Task
 	decoder := json.NewDecoder(file)
 	err = decoder.Decode(&tasks)
 	if err != nil {
