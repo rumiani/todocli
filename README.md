@@ -79,15 +79,17 @@ cd ~/Downloads
 4. **Build an executable:**
 
    ```bash
-   ./build_all.sh
+   --------------------
+   Enter a new command: a
+   Enter a task: Learn Go
+   Task added successfully: Learn Go
+
+   --------------------
+   Enter a new command: l
+   ID   STATUS   TASK
+   1    Undone   Learn Go
    ```
 
-   This creates a `todocli` binary inside the same folder.  
-   Run it directly with:
-
-   ```bash
-   ./todocli_linux
-   ```
 ---
 
 ## 🏗️ Future Improvements
